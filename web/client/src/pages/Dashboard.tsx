@@ -56,13 +56,13 @@ export default function Dashboard() {
 
       {/* Quick actions */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <QuickAction icon={Activity} label="Symptom Triage" color="blue" onClick={() => navigate('/triage')} />
-        <QuickAction icon={FileText} label="Health Records" color="green" onClick={() => navigate('/records')} />
+        <QuickAction icon={Activity} label="Symptom Triage" color="blue" onClick={() => navigate('/app/triage')} />
+        <QuickAction icon={FileText} label="Health Records" color="green" onClick={() => navigate('/app/records')} />
         {(isDispatch || isProvider) && (
-          <QuickAction icon={AlertTriangle} label="Emergency Monitor" color="red" onClick={() => navigate('/emergency')}
+          <QuickAction icon={AlertTriangle} label="Emergency Monitor" color="red" onClick={() => navigate('/app/emergency')}
             badge={alerts.length > 0 ? alerts.length : undefined} />
         )}
-        <QuickAction icon={Video} label="Telemedicine" color="purple" onClick={() => navigate('/telemedicine')} />
+        <QuickAction icon={Video} label="Telemedicine" color="purple" onClick={() => navigate('/app/telemedicine')} />
       </div>
 
       {/* Patient: health snapshot */}
@@ -79,7 +79,7 @@ export default function Dashboard() {
               <Row label="Allergies" value={`${record.allergies.length} on file`} />
               <Row label="POLST/Directive" value={record.polst ? '✓ On file' : 'Not completed'} />
             </div>
-            <button onClick={() => navigate('/records')} className="mt-4 text-sm text-blue-600 hover:underline flex items-center gap-1">
+            <button onClick={() => navigate('/app/records')} className="mt-4 text-sm text-blue-600 hover:underline flex items-center gap-1">
               View full records <ChevronRight size={14} />
             </button>
           </div>
@@ -158,7 +158,7 @@ export default function Dashboard() {
             <h2 className="font-semibold text-gray-900 flex items-center gap-2">
               <AlertTriangle size={18} className="text-red-500" /> Active Alerts
             </h2>
-            <button onClick={() => navigate('/emergency')} className="text-sm text-blue-600 hover:underline">
+            <button onClick={() => navigate('/app/emergency')} className="text-sm text-blue-600 hover:underline">
               View all
             </button>
           </div>
@@ -170,7 +170,7 @@ export default function Dashboard() {
           ) : (
             <div className="space-y-3">
               {alerts.map(a => (
-                <div key={a.id} onClick={() => navigate('/emergency')}
+                <div key={a.id} onClick={() => navigate('/app/emergency')}
                   className="flex items-center gap-4 p-3 bg-red-50 border border-red-100 rounded-lg cursor-pointer hover:bg-red-100 transition-colors">
                   <div className="w-2 h-2 bg-red-500 rounded-full emergency-pulse" />
                   <div className="flex-1">

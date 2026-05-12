@@ -28,11 +28,11 @@ export default function Layout() {
   const isPatient = user?.role === 'patient';
 
   const navItems = [
-    { to: '/', label: 'Dashboard', icon: LayoutDashboard, exact: true },
-    { to: '/triage', label: 'Symptom Triage', icon: Activity },
-    { to: '/records', label: 'Health Records', icon: FileText },
-    ...(isDispatcher || isProvider ? [{ to: '/emergency', label: 'Emergency Monitor', icon: Radio, badge: alertCount }] : []),
-    { to: '/telemedicine', label: 'Telemedicine', icon: Video },
+    { to: '/app', label: 'Dashboard', icon: LayoutDashboard, exact: true },
+    { to: '/app/triage', label: 'Symptom Triage', icon: Activity },
+    { to: '/app/records', label: 'Health Records', icon: FileText },
+    ...(isDispatcher || isProvider ? [{ to: '/app/emergency', label: 'Emergency Monitor', icon: Radio, badge: alertCount }] : []),
+    { to: '/app/telemedicine', label: 'Telemedicine', icon: Video },
   ];
 
   return (
@@ -110,7 +110,7 @@ export default function Layout() {
           <div className="flex items-center gap-4">
             {(isDispatcher) && alertCount > 0 && (
               <button
-                onClick={() => { navigate('/emergency'); setAlertCount(0); }}
+                onClick={() => { navigate('/app/emergency'); setAlertCount(0); }}
                 className="relative flex items-center gap-2 text-sm text-red-600 font-medium bg-red-50 px-3 py-1.5 rounded-lg hover:bg-red-100 transition-colors emergency-pulse"
               >
                 <Bell size={16} />

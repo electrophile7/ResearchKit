@@ -41,14 +41,14 @@ export default function Telemedicine() {
         providerId: form.providerId,
         chiefComplaint: form.chiefComplaint,
       });
-      navigate(`/telemedicine/call/${roomId}`);
+      navigate(`/app/telemedicine/call/${roomId}`);
     } finally {
       setCreating(false);
     }
   };
 
   const joinCall = (session: TelemedicineSession) => {
-    navigate(`/telemedicine/call/${session.room_id}`);
+    navigate(`/app/telemedicine/call/${session.room_id}`);
   };
 
   const cancelSession = async (id: string) => {

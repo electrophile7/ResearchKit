@@ -199,7 +199,7 @@ export default function Triage() {
             </ul>
           </div>
           {result.recommendation === 'telemedicine' && (
-            <button className="btn-primary w-full py-3 text-base" onClick={() => navigate('/telemedicine')}>
+            <button className="btn-primary w-full py-3 text-base" onClick={() => navigate('/app/telemedicine')}>
               <Video size={18} className="inline mr-2" /> Start Telemedicine Visit Now
             </button>
           )}

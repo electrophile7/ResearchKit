@@ -160,7 +160,7 @@ export default function VideoCall() {
     localStreamRef.current?.getTracks().forEach(t => t.stop());
     peerRef.current?.close();
     socket?.emit('leave:room', roomId);
-    navigate('/telemedicine');
+    navigate('/app/telemedicine');
   };
 
   const sendChat = () => {
@@ -218,7 +218,7 @@ export default function VideoCall() {
               <PhoneOff size={48} className="mx-auto mb-4 text-red-400" />
               <p className="text-xl font-medium">Call ended</p>
               <p className="text-gray-400 mt-1">Duration: {formatDuration(callDuration)}</p>
-              <button className="btn-primary mt-6" onClick={() => navigate('/telemedicine')}>
+              <button className="btn-primary mt-6" onClick={() => navigate('/app/telemedicine')}>
                 Return to Telemedicine
               </button>
             </div>
