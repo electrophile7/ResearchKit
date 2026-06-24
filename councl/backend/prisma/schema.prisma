@@ -1,0 +1,352 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AuthProvider {
+  GOOGLE
+  PHONE
+  EMAIL
+}
+
+enum RelationshipType {
+  CASUAL
+  SERIOUS
+  MARRIAGE
+  FRIENDSHIP
+  OPEN
+  UNSURE
+}
+
+enum DatingIntention {
+  SHORT_TERM
+  LONG_TERM
+  MARRIAGE
+  EXPLORING
+}
+
+enum EducationLevel {
+  HIGH_SCHOOL
+  SOME_COLLEGE
+  ASSOCIATES
+  BACHELORS
+  MASTERS
+  DOCTORATE
+  TRADE_SCHOOL
+  OTHER
+}
+
+enum PoliticalView {
+  VERY_LIBERAL
+  LIBERAL
+  MODERATE
+  CONSERVATIVE
+  VERY_CONSERVATIVE
+  APOLITICAL
+  OTHER
+}
+
+enum DrugUse {
+  NEVER
+  RARELY
+  SOMETIMES
+  OFTEN
+  PREFER_NOT_TO_SAY
+}
+
+enum AlcoholUse {
+  NEVER
+  SOCIAL
+  REGULARLY
+  PREFER_NOT_TO_SAY
+}
+
+enum SmokingUse {
+  NEVER
+  SOCIALLY
+  REGULARLY
+  TRYING_TO_QUIT
+  PREFER_NOT_TO_SAY
+}
+
+enum MarijuanaUse {
+  NEVER
+  SOCIALLY
+  REGULARLY
+  PREFER_NOT_TO_SAY
+}
+
+enum ChildrenStatus {
+  HAVE_AND_WANT_MORE
+  HAVE_NO_MORE
+  DONT_HAVE_WANT
+  DONT_HAVE_DONT_WANT
+  DONT_HAVE_OPEN
+  PREFER_NOT_TO_SAY
+}
+
+enum FamilyPlan {
+  WANT_CHILDREN
+  OPEN_TO_CHILDREN
+  DO_NOT_WANT
+  HAVE_AND_OPEN
+  NOT_SURE
+}
+
+enum ParentalMaritalStatus {
+  MARRIED
+  DIVORCED
+  SEPARATED
+  WIDOWED
+  NEVER_MARRIED
+  REMARRIED
+  PREFER_NOT_TO_SAY
+}
+
+enum CouncilMemberStatus {
+  PENDING
+  ACTIVE
+  DECLINED
+  REMOVED
+}
+
+enum LikeSource {
+  SELF
+  COUNCIL
+}
+
+enum MatchStatus {
+  PENDING_COUNCIL_REVIEW
+  APPROVED_BY_USER
+  MATCHED
+  PASSED
+}
+
+// Strata tier 1-5 calculated from education + income
+// 1 = highest, 5 = lowest
+model User {
+  id                    String    @id @default(uuid())
+  email                 String?   @unique
+  phone                 String?   @unique
+  googleId              String?   @unique
+  authProvider          AuthProvider
+  emailVerified         Boolean   @default(false)
+  phoneVerified         Boolean   @default(false)
+  isProfileComplete     Boolean   @default(false)
+  strataTier            Int       @default(3) // 1-5
+  allowOutsideStrata    Boolean   @default(false)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  profile               Profile?
+  sentLikes             Like[]    @relation("LikeSender")
+  receivedLikes         Like[]    @relation("LikeReceiver")
+  matches               Match[]   @relation("MatchUser1")
+  matchesAsUser2        Match[]   @relation("MatchUser2")
+  sentMessages          Message[] @relation("MessageSender")
+  councilsOwned         Council[] @relation("CouncilOwner")
+  councilMemberships    CouncilMember[]
+  councilLikes          CouncilLike[] @relation("CouncilLiker")
+  verificationDocuments VerificationDocument[]
+}
+
+model Profile {
+  id                    String    @id @default(uuid())
+  userId                String    @unique
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  firstName             String
+  lastName              String?
+  dateOfBirth           DateTime
+  gender                String
+  bio                   String?
+
+  // Location
+  latitude              Float?
+  longitude             Float?
+  city                  String?
+  state                 String?
+  country               String    @default("US")
+  maxDistanceMiles      Int       @default(50)
+
+  // Physical
+  heightInches          Int?
+  ethnicity             String[]
+  religion              String?
+
+  // Life
+  educationLevel        EducationLevel?
+  school                String?
+  occupation            String?
+  incomeRange           String?   // bracket string e.g. "100k-150k"
+  incomeVerified        Boolean   @default(false)
+
+  // Intentions
+  relationshipType      RelationshipType?
+  datingIntention       DatingIntention?
+  childrenStatus        ChildrenStatus?
+  familyPlan            FamilyPlan?
+
+  // Vices
+  alcoholUse            AlcoholUse?
+  smokingUse            SmokingUse?
+  marijuanaUse          MarijuanaUse?
+  drugUse               DrugUse?
+
+  // Background
+  politicalView         PoliticalView?
+  numberOfSiblings      Int?
+  parentalMaritalStatus ParentalMaritalStatus?
+
+  // Prompts (2-3 answered)
+  promptAnswers         PromptAnswer[]
+  media                 ProfileMedia[]
+
+  // Preferences (what they want in a match)
+  preferences           MatchPreferences?
+
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model ProfileMedia {
+  id          String    @id @default(uuid())
+  profileId   String
+  profile     Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  url         String
+  type        String    // "photo" | "video"
+  order       Int       // 0-4
+  createdAt   DateTime  @default(now())
+}
+
+model Prompt {
+  id          String          @id @default(uuid())
+  text        String
+  category    String?
+  isActive    Boolean         @default(true)
+  answers     PromptAnswer[]
+}
+
+model PromptAnswer {
+  id          String    @id @default(uuid())
+  profileId   String
+  profile     Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  promptId    String
+  prompt      Prompt    @relation(fields: [promptId], references: [id])
+  answer      String
+  order       Int       // 0-2
+  createdAt   DateTime  @default(now())
+}
+
+model MatchPreferences {
+  id                    String    @id @default(uuid())
+  profileId             String    @unique
+  profile               Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  minAge                Int       @default(18)
+  maxAge                Int       @default(50)
+  maxDistanceMiles      Int       @default(50)
+  genderPreference      String[]
+  ethnicityPreference   String[]  // empty = no preference
+  religionPreference    String[]
+  relationshipType      RelationshipType[]
+  datingIntention       DatingIntention[]
+  familyPlan            FamilyPlan[]
+  educationPreference   EducationLevel[]
+  minHeightInches       Int?
+  maxHeightInches       Int?
+  allowDrugUse          Boolean   @default(true)
+  allowSmoking          Boolean   @default(true)
+  allowMarijuana        Boolean   @default(true)
+}
+
+model Like {
+  id            String      @id @default(uuid())
+  senderId      String
+  sender        User        @relation("LikeSender", fields: [senderId], references: [id])
+  receiverId    String
+  receiver      User        @relation("LikeReceiver", fields: [receiverId], references: [id])
+  source        LikeSource  @default(SELF)
+  councilLikeId String?
+  createdAt     DateTime    @default(now())
+
+  @@unique([senderId, receiverId])
+}
+
+model Match {
+  id          String      @id @default(uuid())
+  user1Id     String
+  user1       User        @relation("MatchUser1", fields: [user1Id], references: [id])
+  user2Id     String
+  user2       User        @relation("MatchUser2", fields: [user2Id], references: [id])
+  status      MatchStatus @default(MATCHED)
+  createdAt   DateTime    @default(now())
+  messages    Message[]
+
+  @@unique([user1Id, user2Id])
+}
+
+model Message {
+  id        String    @id @default(uuid())
+  matchId   String
+  match     Match     @relation(fields: [matchId], references: [id])
+  senderId  String
+  sender    User      @relation("MessageSender", fields: [senderId], references: [id])
+  content   String
+  read      Boolean   @default(false)
+  createdAt DateTime  @default(now())
+}
+
+// A council belongs to one main user, has up to 3 members
+model Council {
+  id          String          @id @default(uuid())
+  ownerId     String
+  owner       User            @relation("CouncilOwner", fields: [ownerId], references: [id])
+  members     CouncilMember[]
+  councilLikes CouncilLike[]
+  createdAt   DateTime        @default(now())
+}
+
+model CouncilMember {
+  id          String              @id @default(uuid())
+  councilId   String
+  council     Council             @relation(fields: [councilId], references: [id])
+  userId      String
+  user        User                @relation(fields: [userId], references: [id])
+  status      CouncilMemberStatus @default(PENDING)
+  inviteToken String              @unique @default(uuid())
+  joinedAt    DateTime?
+  createdAt   DateTime            @default(now())
+
+  @@unique([councilId, userId])
+}
+
+// A council member likes a candidate on behalf of the council owner
+model CouncilLike {
+  id              String    @id @default(uuid())
+  councilId       String
+  council         Council   @relation(fields: [councilId], references: [id])
+  likerId         String    // the council member doing the liking
+  liker           User      @relation("CouncilLiker", fields: [likerId], references: [id])
+  candidateId     String    // the person being liked on behalf of owner
+  ownerReviewed   Boolean   @default(false)
+  ownerApproved   Boolean?  // null = pending review
+  compatibilityScore Float? // calculated score 0-100
+  createdAt       DateTime  @default(now())
+
+  @@unique([councilId, likerId, candidateId])
+}
+
+model VerificationDocument {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  type        String    // "income" | "identity"
+  status      String    @default("pending") // "pending" | "verified" | "rejected"
+  documentUrl String?
+  createdAt   DateTime  @default(now())
+}
